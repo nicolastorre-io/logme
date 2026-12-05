@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">logme</string>
+
+    <string name="tab_log">Log</string>
+    <string name="tab_dashboard">Dashboard</string>
+    <string name="tab_variables">Variables</string>
+
+    <string name="action_cancel">Cancel</string>
+    <string name="error_unexpected">Something went wrong. Please try again.</string>
+
+    <string name="lock_setup_intro">Choose a passphrase. You will type it, then confirm with your fingerprint or face, each time you open logme.</string>
+    <string name="lock_unlock_intro">Type your passphrase, then confirm with your fingerprint or face.</string>
+    <string name="lock_passphrase">Passphrase</string>
+    <string name="lock_passphrase_confirm">Passphrase again</string>
+    <string name="lock_setup_warning">There is no way to recover a forgotten passphrase: your data would be lost. It is also lost if you uninstall logme or remove the phone\'s screen lock.</string>
+    <string name="lock_action_create">Create my logbook</string>
+    <string name="lock_action_unlock">Unlock</string>
+    <string name="lock_action_reset">Erase everything and start over</string>
+    <string name="lock_biometric_title_setup">Protect logme</string>
+    <string name="lock_biometric_title_unlock">Unlock logme</string>
+    <string name="lock_biometrics_missing">logme needs a fingerprint or face registered on this phone (strong biometrics). Add one in the phone settings, then come back.</string>
+    <string name="lock_error_too_short">The passphrase needs at least %1$d characters.</string>
+    <string name="lock_error_differ">The two passphrases are different.</string>
+    <string name="lock_error_wrong_passphrase">Wrong passphrase.</string>
+    <string name="lock_error_key_lost">The phone has discarded the key that protects your data (this happens when the screen lock is removed). The data can no longer be read; the only option is to erase everything and start over.</string>
+    <string name="lock_reset_title">Erase everything?</string>
+    <string name="lock_reset_text">Every notebook, variable and recorded value will be deleted for good. This cannot be undone.</string>
+    <string name="lock_reset_confirm">Erase everything</string>
+    <string name="action_save">Save</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_archive">Archive</string>
+    <string name="action_restore">Restore</string>
+    <string name="action_remove">Remove</string>
+    <string name="action_add_value">Add this value</string>
+    <string name="action_back">Back</string>
+    <string name="action_next">Next</string>
+    <string name="action_ok">OK</string>
+    <string name="action_lock">Lock logme</string>
+    <string name="action_theme">Light or dark page</string>
+    <string name="theme_system">Same as the phone</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="action_move_up">Move up</string>
+    <string name="action_move_down">Move down</string>
+    <string name="field_name">Name</string>
+    <string name="error_name_required">Give it a name.</string>
+    <string name="value_yes">Yes</string>
+    <string name="value_no">No</string>
+
+    <string name="datetime_now">Now</string>
+    <string name="datetime_back_to_now">Back to now</string>
+
+    <string name="input_error_not_a_number">Enter a number.</string>
+    <string name="input_error_not_an_integer">Enter a whole number.</string>
+    <string name="input_error_below_min">The minimum is %1$s.</string>
+    <string name="input_error_above_max">The maximum is %1$s.</string>
+    <string name="input_range">From %1$s to %2$s</string>
+    <string name="input_range_min">%1$s or more</string>
+    <string name="input_range_max">%1$s or less</string>
+    <string name="input_list_hint">Type a value, then tap + to add another one.</string>
+
+    <string name="notebook_none">No notebook</string>
+    <string name="notebook_choose">Choose a notebook</string>
+    <string name="notebook_manage">Manage notebooks</string>
+    <string name="notebook_create">Create a notebook</string>
+    <string name="notebook_choose_variables">Choose its variables</string>
+    <string name="notebooks_title">Notebooks</string>
+    <string name="notebooks_empty">No notebook yet. A notebook groups the variables you want to fill in together, for example Health or Sleep.</string>
+    <string name="notebook_new">New notebook</string>
+    <string name="notebook_edit">Edit notebook</string>
+    <string name="notebook_error_name_taken">Another notebook already has this name.</string>
+    <string name="notebook_variables">Variables to follow</string>
+    <string name="notebook_no_variable_yet">No variable yet: create some in the Variables tab, then come back to tick them.</string>
+    <string name="notebook_reminder">Reminder</string>
+    <string name="notebook_reminder_daily">Remind me every day</string>
+    <string name="notebook_reminder_at">Reminder at %1$s</string>
+    <string name="notebook_reminder_hint">The notification can arrive a few minutes late. It never shows the name of the notebook.</string>
+    <string name="notebook_delete_title">Delete this notebook?</string>
+    <string name="notebook_delete_text">Every value recorded in this notebook will be deleted for good. The variables themselves are kept.</string>
+    <plurals name="notebook_variable_count">
+        <item quantity="one">%1$d variable</item>
+        <item quantity="other">%1$d variables</item>
+    </plurals>
+
+    <string name="log_no_notebook">Start by creating a notebook and choosing the variables it follows.</string>
+    <string name="log_no_variable">This notebook follows no variable yet.</string>
+    <string name="log_nothing_to_save">Nothing to save: every field is empty.</string>
+    <plurals name="log_saved">
+        <item quantity="one">%1$d value saved</item>
+        <item quantity="other">%1$d values saved</item>
+    </plurals>
+
+    <string name="period_week">7 days</string>
+    <string name="period_month">30 days</string>
+    <string name="period_quarter">90 days</string>
+    <string name="period_year">1 year</string>
+    <string name="period_all">All</string>
+    <string name="dashboard_empty">Nothing to show yet: this notebook follows no variable.</string>
+    <string name="dashboard_no_entry">No entry in this period</string>
+    <string name="dashboard_numeric_stats">Min %1$s · Avg %2$s · Max %3$s</string>
+    <string name="dashboard_bool_counts">Yes %1$d · No %2$d</string>
+    <string name="dashboard_bool_legend">Last %1$d days   ■ yes   □ no   · no entry</string>
+    <plurals name="dashboard_entries">
+        <item quantity="one">%1$d entry</item>
+        <item quantity="other">%1$d entries</item>
+    </plurals>
+
+    <string name="history_empty">No entry yet for this variable in this notebook.</string>
+    <string name="history_edit_title">Edit entry</string>
+
+    <string name="variables_empty">No variable yet. A variable is something you want to follow: weight, mood, hours of sleep, symptoms… Tap + to create one.</string>
+    <string name="variables_archived">Archived</string>
+    <string name="variable_add">Add a variable</string>
+    <string name="variable_new">New variable</string>
+    <string name="variable_edit">Edit variable</string>
+    <string name="variable_type">Type</string>
+    <string name="type_text">Text</string>
+    <string name="type_int">Whole number</string>
+    <string name="type_float">Decimal number</string>
+    <string name="type_boolean">Yes / No</string>
+    <string name="type_choice">Choice list</string>
+    <string name="variable_type_locked">Values are already recorded for this variable: its type can no longer change.</string>
+    <string name="variable_multiple_list">Several values per entry</string>
+    <string name="variable_multiple_choice">Several choices can be ticked</string>
+    <string name="variable_summary_list">several values</string>
+    <string name="variable_summary_multi_choice">several choices</string>
+    <string name="variable_unit">Unit (optional)</string>
+    <string name="variable_min">Minimum (optional)</string>
+    <string name="variable_max">Maximum (optional)</string>
+    <string name="variable_options">Choices</string>
+    <string name="variable_option_label">Choice %1$d</string>
+    <string name="variable_add_option">Add a choice</string>
+    <string name="variable_options_hint">A choice you remove stays visible in the entries that already use it.</string>
+    <string name="variable_error_name_taken">Another variable already has this name (it may be archived).</string>
+    <string name="variable_error_range_number">Minimum and maximum must be numbers.</string>
+    <string name="variable_error_range_inverted">The minimum is above the maximum.</string>
+    <string name="variable_error_options_required">Add at least one choice.</string>
+    <string name="variable_error_options_duplicated">Two choices have the same name.</string>
+    <string name="variable_delete_title">Delete this variable?</string>
+    <string name="variable_delete_text">No value is recorded for it, so it will simply be removed.</string>
+    <string name="variable_archive_title">Archive this variable?</string>
+    <string name="variable_archive_text">Values are recorded for it, so it is archived instead of deleted: it leaves the forms, its history stays in the dashboard, and you can restore it from the Variables tab.</string>
+
+    <string name="reminder_channel">Reminders</string>
+    <string name="reminder_title">logme</string>
+    <string name="reminder_text">Time to fill in your notebook.</string>
+</resources>

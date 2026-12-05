@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The window behind the first frame; the UI itself is colored in Compose (ui/theme/Theme.kt). -->
+    <color name="paper">#FFFFFF</color>
+    <color name="ic_launcher_background">#000000</color>
+</resources>

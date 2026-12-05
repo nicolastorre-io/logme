@@ -1,0 +1,75 @@
+package app.logme.data.repository
+
+import app.logme.data.db.NotationDao
+import app.logme.data.db.VariableDao
+import app.logme.data.db.VariableEntity
+import app.logme.data.db.VariableOptionEntity
+import app.logme.domain.model.Variable
+import app.logme.domain.model.VariableOption
+import app.logme.domain.model.VariableType
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+
+class VariableRepository(
+    private val variableDao: VariableDao,
+    private val notationDao: NotationDao,
+) {
+
+    /** Every variable with its options, archived ones included, sorted by name. */
+    fun observeVariables(): Flow<List<Variable>> =
+        combine(variableDao.observeVariables(), variableDao.observeOptions()) { variables, options ->
+            val optionsByVariable = options.groupBy { it.variableId }
+            variables.map { it.toDomain(optionsByVariable[it.id].orEmpty()) }
+        }
+
+    suspend fun getVariable(id: Long): Variable? =
+        variableDao.getVariable(id)?.toDomain(variableDao.getOptions(id))
+
+    suspend fun hasNotations(id: Long): Boolean = notationDao.countForVariable(id) > 0
+
+    suspend fun save(variable: Variable): SaveResult {
+        val sameName = variableDao.findIdByName(variable.name)
+        if (sameName != null && sameName != variable.id) return SaveResult.NameTaken
+        val createdAt = variableDao.getVariable(variable.id)?.createdAt ?: System.currentTimeMillis()
+        val options = if (variable.type == VariableType.CHOICE) variable.activeOptions else emptyList()
+        val id = variableDao.saveVariable(
+            VariableEntity(
+                id = variable.id,
+                name = variable.name,
+                type = variable.type,
+                multiple = variable.multiple,
+                unit = variable.unit,
+                minValue = variable.min,
+                maxValue = variable.max,
+                archived = variable.archived,
+                createdAt = createdAt,
+            ),
+            options.map { VariableOptionEntity(id = it.id, variableId = variable.id, label = it.label, position = 0) },
+        )
+        return SaveResult.Saved(id)
+    }
+
+    suspend fun setArchived(id: Long, archived: Boolean) = variableDao.setArchived(id, archived)
+
+    /** Deletes the variable, or archives it when notations use it. Returns true when it was deleted. */
+    suspend fun deleteOrArchive(id: Long): Boolean {
+        if (hasNotations(id)) {
+            variableDao.setArchived(id, true)
+            return false
+        }
+        variableDao.deleteVariable(id)
+        return true
+    }
+
+    private fun VariableEntity.toDomain(options: List<VariableOptionEntity>) = Variable(
+        id = id,
+        name = name,
+        type = type,
+        multiple = multiple,
+        unit = unit,
+        min = minValue,
+        max = maxValue,
+        archived = archived,
+        options = options.sortedBy { it.position }.map { VariableOption(it.id, it.label, it.archived) },
+    )
+}

@@ -1,0 +1,117 @@
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.room)
+}
+
+// The release key lives on the Mac, outside the project: ~/.android/logme-release.jks (alias "logme"),
+// its password in ~/.gradle/gradle.properties as logme.release.password. Neither is ever in this repo.
+val releaseKeystore = file(System.getProperty("user.home") + "/.android/logme-release.jks")
+val releasePassword: String? = providers.gradleProperty("logme.release.password").orNull
+
+android {
+    namespace = "app.logme"
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
+
+    defaultConfig {
+        applicationId = "app.logme"
+        minSdk = 26
+        targetSdk = 37
+        versionCode = 1
+        versionName = "0.1.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        if (releasePassword != null && releaseKeystore.exists()) {
+            create("release") {
+                storeFile = releaseKeystore
+                storePassword = releasePassword
+                keyAlias = "logme"
+                keyPassword = releasePassword
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            // The build to put on the phone: not debuggable, so screenshots are blocked. No code shrinking
+            // (nothing to gain for a personal app, and no keep rules to maintain for SQLCipher and Room).
+            isMinifyEnabled = false
+            // Android only updates an app signed with the same key: see "Installing" in the README.
+            signingConfig = signingConfigs.findByName("release")
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        compose = true
+    }
+
+    // An emulator Gradle downloads, boots and stops by itself: ./gradlew pixel6Api34DebugAndroidTest
+    testOptions {
+        managedDevices {
+            localDevices {
+                create("pixel6Api34") {
+                    device = "Pixel 6"
+                    apiLevel = 34
+                    systemImageSource = "aosp-atd"
+                }
+            }
+        }
+    }
+}
+
+room3 {
+    schemaDirectory("$projectDir/schemas")
+}
+
+dependencies {
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.lifecycle.process)
+    implementation(libs.androidx.navigation.compose)
+
+    implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.compose.ui)
+    implementation(libs.androidx.compose.ui.tooling.preview)
+    implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.compose.material.icons.core)
+    debugImplementation(libs.androidx.compose.ui.tooling)
+
+    implementation(libs.androidx.room.runtime)
+    ksp(libs.androidx.room.compiler)
+    implementation(libs.sqlcipher.android)
+    implementation(libs.androidx.biometric)
+    implementation(libs.androidx.work.runtime.ktx)
+    implementation(libs.kotlinx.serialization.json)
+    // Declared so the app and its tests run on the same coroutines version.
+    implementation(libs.kotlinx.coroutines.android)
+
+    testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.kotlinx.coroutines.test)
+    androidTestImplementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    androidTestImplementation(libs.androidx.work.testing)
+}
+
+// Never produce an unsigned or wrongly signed release: stop with what is missing.
+tasks.matching { it.name == "packageRelease" }.configureEach {
+    doFirst {
+        if (!releaseKeystore.exists()) throw GradleException("No release key at $releaseKeystore: see \"Installing\" in the README.")
+        if (releasePassword == null) throw GradleException("logme.release.password is not set in ~/.gradle/gradle.properties: see \"Installing\" in the README.")
+    }
+}
