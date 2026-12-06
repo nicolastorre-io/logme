@@ -10,7 +10,7 @@ Nothing compiles in the container (no JDK, no Android SDK). Builds run on the Ma
 
 ```bash
 node /workspace/.claude/scripts/android/gradle.mjs --project logme assembleDebug
-node /workspace/.claude/scripts/android/gradle.mjs --project logme testDebugUnitTest --tests "app.logme.domain.*"
+node /workspace/.claude/scripts/android/gradle.mjs --project logme testDebugUnitTest --tests "com.nicolastorreio.logme.domain.*"
 node /workspace/.claude/scripts/android/gradle.mjs --project logme pixel6Api34DebugAndroidTest
 node /workspace/.claude/scripts/android/gradle.mjs --health
 ```

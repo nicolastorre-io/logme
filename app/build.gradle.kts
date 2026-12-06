@@ -11,13 +11,13 @@ val releaseKeystore = file(System.getProperty("user.home") + "/.android/logme-re
 val releasePassword: String? = providers.gradleProperty("logme.release.password").orNull
 
 android {
-    namespace = "app.logme"
+    namespace = "com.nicolastorreio.logme"
     compileSdk {
         version = release(37) { minorApiLevel = 1 }
     }
 
     defaultConfig {
-        applicationId = "app.logme"
+        applicationId = "com.nicolastorreio.logme"
         minSdk = 26
         targetSdk = 37
         versionCode = 1
