@@ -1,0 +1,81 @@
+# Builds the signed release APK and publishes it as a GitHub release.
+# Runs when a tag "v<versionName>" is pushed, for example v0.2.0 (see "Releasing" in the README).
+#
+# Repository secrets (Settings > Secrets and variables > Actions):
+#   RELEASE_KEYSTORE_BASE64    the release keystore file, base64-encoded
+#   RELEASE_KEYSTORE_PASSWORD  its password
+#   RELEASE_KEY_ALIAS          optional, the alias of the key in it ("logme" when not set)
+#   RELEASE_KEY_PASSWORD       optional, the key's own password (the keystore's when not set)
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check the tag against the app version
+        run: |
+          version=$(sed -n 's/^ *versionName = "\(.*\)"$/\1/p' app/build.gradle.kts)
+          if [ -z "$version" ] || [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME but versionName in app/build.gradle.kts is \"$version\": bump the version, commit, then tag v<versionName>."
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Restore the release key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::The secret RELEASE_KEYSTORE_BASE64 is not set."
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/logme-release.jks"
+          echo "LOGME_RELEASE_KEYSTORE=$RUNNER_TEMP/logme-release.jks" >> "$GITHUB_ENV"
+
+      - name: Unit tests and release APK
+        env:
+          LOGME_RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          LOGME_RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          LOGME_RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: ./gradlew testDebugUnitTest assembleRelease
+
+      - name: Remove the release key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/logme-release.jks"
+
+      - name: Check the signature
+        run: |
+          apk="logme-$VERSION.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$apk"
+          apksigner=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -n 1)apksigner
+          # Fails when the APK is not signed. The certificate digest it prints is the one to compare between releases.
+          "$apksigner" verify --print-certs "$apk"
+          sha256sum "$apk" > "$apk.sha256"
+
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "logme-$VERSION.apk" "logme-$VERSION.apk.sha256" \
+            --title "logme $VERSION" --generate-notes --verify-tag

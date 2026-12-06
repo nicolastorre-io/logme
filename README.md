@@ -54,6 +54,18 @@ The release build is the one for the phone: not debuggable, screenshots blocked.
 
 `./gradlew assembleRelease` then writes `app/build/outputs/apk/release/app-release.apk` (it stops with a message if the key or the password is missing). Install it with `./gradlew installRelease` or by opening the APK on the phone.
 
+### Releasing with GitHub Actions
+
+Pushing a tag `v<versionName>` runs `.github/workflows/release.yml`: it runs the unit tests, builds the release APK, signs it and publishes it with its SHA-256 as a GitHub release (`logme-<version>.apk`).
+
+1. Once, in the repository settings (Secrets and variables > Actions), add the secrets:
+   - `RELEASE_KEYSTORE_BASE64`: the keystore file, base64-encoded (`base64 -i ~/.android/logme-release.jks | pbcopy` on a Mac);
+   - `RELEASE_KEYSTORE_PASSWORD`: its password;
+   - `RELEASE_KEY_ALIAS` only if the alias isn't `logme`, `RELEASE_KEY_PASSWORD` only if the key has its own password.
+2. For each release: raise `versionCode` and `versionName` in `app/build.gradle.kts`, commit, then `git tag v<versionName> && git push origin main v<versionName>`. The workflow stops if the tag and `versionName` differ.
+
+Use the same keystore on your machine and in the secrets: builds signed by two different keys can't update each other. The "Check the signature" step of the workflow prints the certificate digest of each release.
+
 Android only updates an app with a build signed by the same key. Keep a backup of the key file and its password: without them, a new version can only be installed after uninstalling, which deletes the data. The debug build is signed with another key, so it can't be installed over the release one (and the other way round) without uninstalling.
 
 ## Design

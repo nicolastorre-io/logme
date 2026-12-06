@@ -5,10 +5,16 @@ plugins {
     alias(libs.plugins.room)
 }
 
-// The release key lives on the Mac, outside the project: ~/.android/logme-release.jks (alias "logme"),
-// its password in ~/.gradle/gradle.properties as logme.release.password. Neither is ever in this repo.
-val releaseKeystore = file(System.getProperty("user.home") + "/.android/logme-release.jks")
-val releasePassword: String? = providers.gradleProperty("logme.release.password").orNull
+// The release key is never in this repo.
+// On a developer machine: ~/.android/logme-release.jks (alias "logme"), its password in ~/.gradle/gradle.properties
+// as logme.release.password. In GitHub Actions: the LOGME_RELEASE_* variables, which .github/workflows/release.yml
+// fills from the repository secrets; they win over the files of the machine.
+fun releaseSetting(name: String): String? = providers.environmentVariable(name).orNull?.takeIf { it.isNotBlank() }
+
+val releaseKeystore = file(releaseSetting("LOGME_RELEASE_KEYSTORE") ?: (System.getProperty("user.home") + "/.android/logme-release.jks"))
+val releasePassword: String? = releaseSetting("LOGME_RELEASE_STORE_PASSWORD") ?: providers.gradleProperty("logme.release.password").orNull
+val releaseKeyAlias: String = releaseSetting("LOGME_RELEASE_KEY_ALIAS") ?: "logme"
+val releaseKeyPassword: String? = releaseSetting("LOGME_RELEASE_KEY_PASSWORD") ?: releasePassword
 
 android {
     namespace = "com.nicolastorreio.logme"
@@ -30,8 +36,8 @@ android {
             create("release") {
                 storeFile = releaseKeystore
                 storePassword = releasePassword
-                keyAlias = "logme"
-                keyPassword = releasePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
             }
         }
     }
@@ -113,6 +119,11 @@ dependencies {
 tasks.matching { it.name == "packageRelease" }.configureEach {
     doFirst {
         if (!releaseKeystore.exists()) throw GradleException("No release key at $releaseKeystore: see \"Installing\" in the README.")
-        if (releasePassword == null) throw GradleException("logme.release.password is not set in ~/.gradle/gradle.properties: see \"Installing\" in the README.")
+        if (releasePassword == null) {
+            throw GradleException(
+                "The release key password is not set (logme.release.password in ~/.gradle/gradle.properties, " +
+                    "or LOGME_RELEASE_STORE_PASSWORD): see \"Installing\" in the README.",
+            )
+        }
     }
 }
