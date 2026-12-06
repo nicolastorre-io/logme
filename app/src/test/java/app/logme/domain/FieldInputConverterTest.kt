@@ -12,6 +12,7 @@ class FieldInputConverterTest {
     private val weight = Variable(name = "Weight", type = VariableType.FLOAT, unit = "kg", min = 30.0, max = 200.0)
     private val steps = Variable(name = "Steps", type = VariableType.INT, min = 0.0)
     private val note = Variable(name = "Note", type = VariableType.TEXT)
+    private val journal = Variable(name = "Journal", type = VariableType.PAGE)
     private val pressure = Variable(name = "Pressure", type = VariableType.INT, multiple = true, min = 0.0)
     private val meals = Variable(name = "Meals", type = VariableType.TEXT, multiple = true)
     private val symptoms = Variable(
@@ -56,6 +57,43 @@ class FieldInputConverterTest {
     }
 
     @Test
+    fun `a short text holds 255 characters at most, a page has no limit`() {
+        val full = "a".repeat(255)
+        assertEquals(valid(NotationValue.Text(full)), FieldInputConverter.toValue(note, FieldInput.Text(full)))
+        assertEquals(valid(NotationValue.Text(full)), FieldInputConverter.toValue(note, FieldInput.Text("  $full  ")))
+        assertEquals(invalid(InputError.TOO_LONG), FieldInputConverter.toValue(note, FieldInput.Text(full + "a")))
+
+        val page = "line\n".repeat(2_000)
+        assertEquals(valid(NotationValue.Text(page.trim())), FieldInputConverter.toValue(journal, FieldInput.Text(page)))
+    }
+
+    @Test
+    fun `each item of a text list holds 255 characters at most`() {
+        val full = "a".repeat(255)
+        assertEquals(
+            valid(NotationValue.TextList(listOf(full, full))),
+            FieldInputConverter.toValue(meals, FieldInput.Items(listOf(full), full)),
+        )
+        assertEquals(
+            invalid(InputError.TOO_LONG),
+            FieldInputConverter.toValue(meals, FieldInput.Items(listOf("soup"), full + "a")),
+        )
+    }
+
+    @Test
+    fun `a text field stops at the limit but lets a longer text shrink`() {
+        val full = "a".repeat(255)
+        assertEquals("abc", FieldInputConverter.limitText(note, "ab", "abc"))
+        assertEquals(full, FieldInputConverter.limitText(note, full, full + "b"))
+        assertEquals(full, FieldInputConverter.limitText(note, "a", full + "bbb"))
+        // Recorded before the limit existed: it can only get shorter.
+        val old = "a".repeat(300)
+        assertEquals(old, FieldInputConverter.limitText(note, old, old + "b"))
+        assertEquals("a".repeat(299), FieldInputConverter.limitText(note, old, "a".repeat(299)))
+        assertEquals(old + "b", FieldInputConverter.limitText(journal, old, old + "b"))
+    }
+
+    @Test
     fun `a list takes its items and the value still being typed`() {
         assertEquals(
             valid(NotationValue.NumberList(listOf(120.0, 80.0, 118.0))),
@@ -93,6 +131,7 @@ class FieldInputConverterTest {
             weight to NotationValue.Number(72.5),
             steps to NotationValue.Number(8000.0),
             note to NotationValue.Text("ok"),
+            journal to NotationValue.Text("first line\nsecond line"),
             pressure to NotationValue.NumberList(listOf(120.0, 80.0)),
             meals to NotationValue.TextList(listOf("soup", "bread")),
             symptoms to NotationValue.Choices(listOf(1, 3)),

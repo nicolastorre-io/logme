@@ -122,7 +122,8 @@ fun LockScreen(setup: Boolean, viewModel: LockViewModel = viewModel(factory = Lo
                     enabled = biometricsReady && passphrase.isNotEmpty() && state.error != LockError.KeyLost,
                     modifier = Modifier.fillMaxWidth().widthIn(max = 480.dp),
                 )
-                if (!setup) {
+                // Only once the data is unreadable anyway: nobody holding the locked phone can erase a readable logbook.
+                if (!setup && state.error == LockError.KeyLost) {
                     TextButton(onClick = { confirmReset = true }, shape = MaterialTheme.shapes.small) {
                         Text(stringResource(R.string.lock_action_reset))
                     }
@@ -169,8 +170,9 @@ private fun PassphraseField(state: TextFieldState, label: String, enabled: Boole
     )
 }
 
+/** Also the errors of the same check asked again for the hidden notebooks. */
 @Composable
-private fun lockErrorText(error: LockError): String = when (error) {
+internal fun lockErrorText(error: LockError): String = when (error) {
     LockError.PassphraseTooShort -> stringResource(R.string.lock_error_too_short, LockViewModel.MIN_PASSPHRASE_LENGTH)
     LockError.PassphrasesDiffer -> stringResource(R.string.lock_error_differ)
     LockError.WrongPassphrase -> stringResource(R.string.lock_error_wrong_passphrase)

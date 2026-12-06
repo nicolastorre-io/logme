@@ -7,7 +7,7 @@ import kotlin.math.abs
 
 /** What the user has typed or ticked for one variable in a form, before validation. */
 sealed interface FieldInput {
-    /** Scalar TEXT, INT and FLOAT. */
+    /** Scalar TEXT, PAGE, INT and FLOAT. */
     data class Text(val text: String = "") : FieldInput
 
     data class Bool(val value: Boolean? = null) : FieldInput
@@ -18,7 +18,7 @@ sealed interface FieldInput {
     data class Items(val items: List<String> = emptyList(), val draft: String = "") : FieldInput
 }
 
-enum class InputError { NOT_A_NUMBER, NOT_AN_INTEGER, BELOW_MIN, ABOVE_MAX }
+enum class InputError { NOT_A_NUMBER, NOT_AN_INTEGER, BELOW_MIN, ABOVE_MAX, TOO_LONG }
 
 sealed interface ConversionResult {
     /** Nothing entered: no notation is recorded for this variable. */
@@ -29,7 +29,7 @@ sealed interface ConversionResult {
     data class Invalid(val error: InputError) : ConversionResult
 }
 
-/** Form input ↔ notation value, with the variable's rules (number format, integer, min / max). */
+/** Form input ↔ notation value, with the variable's rules (number format, integer, min / max, text length). */
 object FieldInputConverter {
 
     fun emptyInput(variable: Variable): FieldInput = when {
@@ -57,6 +57,7 @@ object FieldInputConverter {
                     is Parsed.Ok -> ConversionResult.Valid(NotationValue.Number(parsed.number))
                     is Parsed.Error -> ConversionResult.Invalid(parsed.error)
                 }
+                isTooLong(variable, text) -> ConversionResult.Invalid(InputError.TOO_LONG)
                 else -> ConversionResult.Valid(NotationValue.Text(text))
             }
         }
@@ -72,6 +73,7 @@ object FieldInputConverter {
                     if (error != null) ConversionResult.Invalid(error.error)
                     else ConversionResult.Valid(NotationValue.NumberList(parsed.filterIsInstance<Parsed.Ok>().map { it.number }))
                 }
+                items.any { isTooLong(variable, it) } -> ConversionResult.Invalid(InputError.TOO_LONG)
                 else -> ConversionResult.Valid(NotationValue.TextList(items))
             }
         }
@@ -85,6 +87,22 @@ object FieldInputConverter {
         is NotationValue.TextList -> FieldInput.Items(value.values)
         is NotationValue.NumberList -> FieldInput.Items(value.values.map { it.toDisplayString() })
     }
+
+    /**
+     * What a text field keeps of a change: the text can't grow past the variable's limit, but a text
+     * already over it (recorded before the limit existed) can still be shortened.
+     */
+    fun limitText(variable: Variable, previous: String, next: String): String {
+        val max = variable.type.maxTextLength ?: return next
+        return when {
+            next.length <= max || next.length < previous.length -> next
+            previous.length >= max -> previous
+            else -> next.take(max)
+        }
+    }
+
+    private fun isTooLong(variable: Variable, text: String): Boolean =
+        variable.type.maxTextLength?.let { text.length > it } ?: false
 
     private sealed interface Parsed {
         data class Ok(val number: Double) : Parsed

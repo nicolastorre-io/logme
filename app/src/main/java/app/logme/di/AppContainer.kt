@@ -28,8 +28,8 @@ class AppContainer(context: Context) {
 
 /** What exists only while the app is unlocked: the open database and its repositories. */
 class DataContainer(private val database: LogmeDatabase, private val sqlcipherKey: ByteArray) {
-    val variableRepository = VariableRepository(database.variableDao(), database.notationDao())
     val notebookRepository = NotebookRepository(database.notebookDao())
+    val variableRepository = VariableRepository(database.variableDao(), database.notationDao(), notebookRepository.hiddenRevealed)
     val notationRepository = NotationRepository(database.notationDao(), variableRepository)
 
     fun close() {

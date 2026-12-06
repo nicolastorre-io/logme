@@ -100,6 +100,7 @@ fun VariablesScreen(
 fun variableTypeLabel(type: VariableType): String = stringResource(
     when (type) {
         VariableType.TEXT -> R.string.type_text
+        VariableType.PAGE -> R.string.type_page
         VariableType.INT -> R.string.type_int
         VariableType.FLOAT -> R.string.type_float
         VariableType.BOOLEAN -> R.string.type_boolean

@@ -55,6 +55,8 @@
     <string name="input_error_not_an_integer">Enter a whole number.</string>
     <string name="input_error_below_min">The minimum is %1$s.</string>
     <string name="input_error_above_max">The maximum is %1$s.</string>
+    <string name="input_error_too_long">%1$d characters at most.</string>
+    <string name="input_text_length">%1$d / %2$d</string>
     <string name="input_range">From %1$s to %2$s</string>
     <string name="input_range_min">%1$s or more</string>
     <string name="input_range_max">%1$s or less</string>
@@ -76,6 +78,13 @@
     <string name="notebook_reminder_daily">Remind me every day</string>
     <string name="notebook_reminder_at">Reminder at %1$s</string>
     <string name="notebook_reminder_hint">The notification can arrive a few minutes late. It never shows the name of the notebook.</string>
+    <string name="notebook_hidden">Hidden notebook</string>
+    <string name="notebook_hidden_hint">A hidden notebook only shows after %1$d quick taps on the version number under the list of notebooks, then your passphrase and your fingerprint or face. It is hidden again when logme locks, or after %1$d more taps. The variables that only hidden notebooks use are hidden with them.</string>
+    <string name="notebook_hidden_mark">Hidden</string>
+    <string name="app_version">logme %1$s</string>
+    <string name="app_version_hidden_shown">logme %1$s · hidden notebooks shown</string>
+    <string name="reveal_title">Confirm it\'s you</string>
+    <string name="action_continue">Continue</string>
     <string name="notebook_delete_title">Delete this notebook?</string>
     <string name="notebook_delete_text">Every value recorded in this notebook will be deleted for good. The variables themselves are kept.</string>
     <plurals name="notebook_variable_count">
@@ -115,7 +124,8 @@
     <string name="variable_new">New variable</string>
     <string name="variable_edit">Edit variable</string>
     <string name="variable_type">Type</string>
-    <string name="type_text">Text</string>
+    <string name="type_text">Short text</string>
+    <string name="type_page">Page</string>
     <string name="type_int">Whole number</string>
     <string name="type_float">Decimal number</string>
     <string name="type_boolean">Yes / No</string>

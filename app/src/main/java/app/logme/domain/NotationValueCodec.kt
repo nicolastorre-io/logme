@@ -37,7 +37,7 @@ object NotationValueCodec {
                 NotationValue.TextList(array(stored).map { it.jsonPrimitive.content })
             multiple && type.isNumeric ->
                 NotationValue.NumberList(array(stored).map { it.jsonPrimitive.double })
-            type == VariableType.TEXT -> stored.text?.let { NotationValue.Text(it) }
+            type.isText -> stored.text?.let { NotationValue.Text(it) }
             type == VariableType.BOOLEAN -> stored.num?.let { NotationValue.Bool(it != 0.0) }
             else -> stored.num?.let { NotationValue.Number(it) }
         }

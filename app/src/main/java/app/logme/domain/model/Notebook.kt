@@ -6,4 +6,6 @@ data class Notebook(
     val name: String,
     val reminderMinutes: Int? = null,
     val variableIds: List<Long> = emptyList(),
+    /** Left out of every list until the user asks for the hidden notebooks. */
+    val hidden: Boolean = false,
 )

@@ -2,8 +2,9 @@
 
 A personal Android app to log health and personal values in an encrypted database that never leaves the phone.
 
-- A **variable** is something you follow: weight, mood, hours of sleep, symptoms. Types: text, whole number, decimal number, yes / no, choice list (one or several choices), and lists of texts or numbers. Numbers can have a unit, a minimum and a maximum.
+- A **variable** is something you follow: weight, mood, hours of sleep, symptoms. Types: short text (255 characters at most), page (a free text of any length), whole number, decimal number, yes / no, choice list (one or several choices), and lists of texts or numbers. Numbers can have a unit, a minimum and a maximum.
 - A **notebook** groups the variables you fill in together (Health, Sleep…), in the order you choose, with an optional daily reminder.
+- A notebook can be **hidden**: in Manage notebooks, tap the version number under the list 7 times quickly, then give your passphrase and your fingerprint or face again. The hidden notebooks then show, and each notebook's edit screen has a "Hidden notebook" switch. They are hidden again when logme locks, or after 7 more taps. The variables that only hidden notebooks use (followed or filled in) are hidden with them.
 - A **notation** is one value of one variable at one date and time.
 
 Three tabs: **Log** (one form for the whole notebook, one shared date and time, empty fields are skipped), **Dashboard** (one card per variable over 7 days to all time; tap a card for the history, where an entry can be edited or deleted) and **Variables**.

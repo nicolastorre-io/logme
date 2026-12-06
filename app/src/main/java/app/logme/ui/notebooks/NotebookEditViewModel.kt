@@ -28,6 +28,9 @@ data class NotebookEditUiState(
     val available: List<Variable> = emptyList(),
     val reminderEnabled: Boolean = false,
     val reminderMinutes: Int = DEFAULT_REMINDER_MINUTES,
+    val hidden: Boolean = false,
+    /** The hidden setting only shows while the hidden notebooks are shown. */
+    val canHide: Boolean = false,
     val error: NotebookEditError? = null,
     val done: Boolean = false,
 ) {
@@ -36,7 +39,7 @@ data class NotebookEditUiState(
     }
 }
 
-/** Creates a notebook ([notebookId] null) or edits one: name, followed variables and their order, reminder. */
+/** Creates a notebook ([notebookId] null) or edits one: name, followed variables and their order, reminder, hidden or not. */
 class NotebookEditViewModel(
     private val notebookId: Long?,
     private val notebookRepository: NotebookRepository,
@@ -61,6 +64,8 @@ class NotebookEditViewModel(
                 available = variables.filter { !it.archived && it !in followed },
                 reminderEnabled = notebook?.reminderMinutes != null,
                 reminderMinutes = notebook?.reminderMinutes ?: NotebookEditUiState.DEFAULT_REMINDER_MINUTES,
+                hidden = notebook?.hidden ?: false,
+                canHide = notebookRepository.hiddenRevealed.value,
             )
         }
     }
@@ -90,6 +95,8 @@ class NotebookEditViewModel(
 
     fun onReminderTimeChange(minutes: Int) = _uiState.update { it.copy(reminderMinutes = minutes) }
 
+    fun onHiddenChange(hidden: Boolean) = _uiState.update { it.copy(hidden = hidden) }
+
     fun save() {
         val state = _uiState.value
         val name = state.name.trim()
@@ -98,7 +105,7 @@ class NotebookEditViewModel(
             return
         }
         val reminder = state.reminderMinutes.takeIf { state.reminderEnabled }
-        val notebook = Notebook(notebookId ?: 0, name, reminder, state.followed.map { it.id })
+        val notebook = Notebook(notebookId ?: 0, name, reminder, state.followed.map { it.id }, state.hidden)
         viewModelScope.launch {
             when (val result = notebookRepository.save(notebook)) {
                 SaveResult.NameTaken -> _uiState.update { it.copy(error = NotebookEditError.NAME_TAKEN) }

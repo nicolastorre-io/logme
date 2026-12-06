@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.logme.R
@@ -69,7 +70,8 @@ fun HistoryScreen(
                         },
                         modifier = Modifier.clickable { viewModel.startEdit(notation) },
                     ) {
-                        Text(notation.value.toDisplayText(variable, yes, no))
+                        // A page shows its first lines here, and whole in the edit dialog.
+                        Text(notation.value.toDisplayText(variable, yes, no), maxLines = 8, overflow = TextOverflow.Ellipsis)
                     }
                     HorizontalDivider()
                 }

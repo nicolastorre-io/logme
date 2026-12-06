@@ -114,7 +114,7 @@ fun VariableEditScreen(
                 if (typeLocked) Hint(stringResource(R.string.variable_type_locked))
             }
 
-            if (state.type != VariableType.BOOLEAN) {
+            if (state.type.allowsMultiple) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         stringResource(if (state.type == VariableType.CHOICE) R.string.variable_multiple_choice else R.string.variable_multiple_list),

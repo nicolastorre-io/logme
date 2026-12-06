@@ -16,6 +16,19 @@ interface VariableDao {
     @Query("SELECT * FROM variable_option ORDER BY variable_id, position")
     fun observeOptions(): Flow<List<VariableOptionEntity>>
 
+    /**
+     * The variables that only hidden notebooks use. A notebook uses a variable when it follows it or
+     * holds notations of it; a variable no notebook uses is not in the list.
+     */
+    @Query(
+        "SELECT used.variable_id FROM (" +
+            "SELECT variable_id, notebook_id FROM notebook_variable " +
+            "UNION SELECT variable_id, notebook_id FROM notation" +
+            ") AS used JOIN notebook ON notebook.id = used.notebook_id " +
+            "GROUP BY used.variable_id HAVING MIN(notebook.hidden) = 1",
+    )
+    fun observeVariableIdsOfHiddenNotebooksOnly(): Flow<List<Long>>
+
     @Query("SELECT * FROM variable WHERE id = :id")
     suspend fun getVariable(id: Long): VariableEntity?
 

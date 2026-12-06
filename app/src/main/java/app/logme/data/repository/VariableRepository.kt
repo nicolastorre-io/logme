@@ -8,18 +8,30 @@ import app.logme.domain.model.Variable
 import app.logme.domain.model.VariableOption
 import app.logme.domain.model.VariableType
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 
+/**
+ * The variables the user may see. Those that only hidden notebooks use are hidden with them:
+ * [hiddenRevealed] is [NotebookRepository.hiddenRevealed].
+ */
 class VariableRepository(
     private val variableDao: VariableDao,
     private val notationDao: NotationDao,
+    private val hiddenRevealed: StateFlow<Boolean>,
 ) {
 
-    /** Every variable with its options, archived ones included, sorted by name. */
+    /** The variables with their options, archived ones included, sorted by name. */
     fun observeVariables(): Flow<List<Variable>> =
-        combine(variableDao.observeVariables(), variableDao.observeOptions()) { variables, options ->
+        combine(
+            variableDao.observeVariables(),
+            variableDao.observeOptions(),
+            variableDao.observeVariableIdsOfHiddenNotebooksOnly(),
+            hiddenRevealed,
+        ) { variables, options, hiddenOnly, revealed ->
             val optionsByVariable = options.groupBy { it.variableId }
-            variables.map { it.toDomain(optionsByVariable[it.id].orEmpty()) }
+            val hidden = if (revealed) emptySet() else hiddenOnly.toSet()
+            variables.filter { it.id !in hidden }.map { it.toDomain(optionsByVariable[it.id].orEmpty()) }
         }
 
     suspend fun getVariable(id: Long): Variable? =

@@ -14,6 +14,7 @@ class NotationValueCodecTest {
     @Test
     fun `scalar values survive a round trip`() {
         assertEquals(NotationValue.Text("slept badly"), roundTrip(VariableType.TEXT, false, NotationValue.Text("slept badly")))
+        assertEquals(NotationValue.Text("a day\nin two lines"), roundTrip(VariableType.PAGE, false, NotationValue.Text("a day\nin two lines")))
         assertEquals(NotationValue.Number(72.5), roundTrip(VariableType.FLOAT, false, NotationValue.Number(72.5)))
         assertEquals(NotationValue.Number(8.0), roundTrip(VariableType.INT, false, NotationValue.Number(8.0)))
         assertEquals(NotationValue.Bool(true), roundTrip(VariableType.BOOLEAN, false, NotationValue.Bool(true)))

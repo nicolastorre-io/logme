@@ -14,6 +14,8 @@ data class NotebookEntity(
     /** Minutes after midnight, null = no reminder. */
     @ColumnInfo(name = "reminder_minutes") val reminderMinutes: Int?,
     @ColumnInfo(name = "created_at") val createdAt: Long,
+    /** Only listed once the user has asked for the hidden notebooks (see NotebookRepository). */
+    @ColumnInfo(defaultValue = "0") val hidden: Boolean = false,
 )
 
 @Entity(tableName = "variable", indices = [Index(value = ["name"], unique = true)])

@@ -28,12 +28,16 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import app.logme.R
 import app.logme.domain.FieldInput
+import app.logme.domain.FieldInputConverter
 import app.logme.domain.InputError
 import app.logme.domain.model.Variable
 import app.logme.domain.model.VariableType
 import app.logme.domain.toDisplayString
 
-/** The input of one variable in a form, chosen from its type: text, number, yes / no, choices or free list. */
+private const val SHORT_TEXT_MAX_LINES = 4
+private const val PAGE_MIN_LINES = 6
+
+/** The input of one variable in a form, chosen from its type: short text, page, number, yes / no, choices or free list. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun VariableInputField(
@@ -47,13 +51,19 @@ fun VariableInputField(
         when (input) {
             is FieldInput.Text -> OutlinedTextField(
                 value = input.text,
-                onValueChange = { onInputChange(FieldInput.Text(it)) },
+                onValueChange = { onInputChange(FieldInput.Text(FieldInputConverter.limitText(variable, input.text, it))) },
                 label = { Text(variable.name) },
                 suffix = unitSuffix(variable),
                 isError = error != null,
-                supportingText = supportingText(variable, error),
+                supportingText = supportingText(variable, error, input.text.length),
                 singleLine = variable.type.isNumeric,
-                maxLines = if (variable.type.isNumeric) 1 else 4,
+                // A page grows with its text; the form around it scrolls.
+                minLines = if (variable.type == VariableType.PAGE) PAGE_MIN_LINES else 1,
+                maxLines = when {
+                    variable.type.isNumeric -> 1
+                    variable.type == VariableType.PAGE -> Int.MAX_VALUE
+                    else -> SHORT_TEXT_MAX_LINES
+                },
                 keyboardOptions = keyboardOptions(variable.type, ImeAction.Default),
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -119,11 +129,11 @@ fun VariableInputField(
                 }
                 OutlinedTextField(
                     value = input.draft,
-                    onValueChange = { onInputChange(input.copy(draft = it)) },
+                    onValueChange = { onInputChange(input.copy(draft = FieldInputConverter.limitText(variable, input.draft, it))) },
                     label = { Text(variable.name) },
                     suffix = unitSuffix(variable),
                     isError = error != null,
-                    supportingText = supportingText(variable, error) ?: { Text(stringResource(R.string.input_list_hint)) },
+                    supportingText = supportingText(variable, error, null) ?: { Text(stringResource(R.string.input_list_hint)) },
                     singleLine = true,
                     trailingIcon = {
                         IconButton(onClick = addDraft, enabled = input.draft.isNotBlank()) {
@@ -153,21 +163,27 @@ private fun keyboardOptions(type: VariableType, imeAction: ImeAction) = Keyboard
         VariableType.FLOAT -> KeyboardType.Decimal
         else -> KeyboardType.Text
     },
-    capitalization = if (type == VariableType.TEXT) KeyboardCapitalization.Sentences else KeyboardCapitalization.None,
+    capitalization = if (type.isText) KeyboardCapitalization.Sentences else KeyboardCapitalization.None,
     imeAction = imeAction,
 )
 
-/** The error when there is one, else the allowed range of a numeric variable, else nothing. */
+/**
+ * The error when there is one, else the allowed range of a numeric variable or, with [textLength],
+ * the characters used out of the limit of a short text, else nothing.
+ */
 @Composable
-private fun supportingText(variable: Variable, error: InputError?): (@Composable () -> Unit)? {
+private fun supportingText(variable: Variable, error: InputError?, textLength: Int?): (@Composable () -> Unit)? {
     val min = variable.min?.toDisplayString()
     val max = variable.max?.toDisplayString()
+    val maxLength = variable.type.maxTextLength
     val text = when (error) {
+        InputError.TOO_LONG -> stringResource(R.string.input_error_too_long, maxLength ?: 0)
         InputError.NOT_A_NUMBER -> stringResource(R.string.input_error_not_a_number)
         InputError.NOT_AN_INTEGER -> stringResource(R.string.input_error_not_an_integer)
         InputError.BELOW_MIN -> stringResource(R.string.input_error_below_min, min.orEmpty())
         InputError.ABOVE_MAX -> stringResource(R.string.input_error_above_max, max.orEmpty())
         null -> when {
+            maxLength != null && textLength != null -> stringResource(R.string.input_text_length, textLength, maxLength)
             !variable.type.isNumeric -> null
             min != null && max != null -> stringResource(R.string.input_range, min, max)
             min != null -> stringResource(R.string.input_range_min, min)

@@ -20,6 +20,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.logme.data.ThemeMode
 import app.logme.data.db.LogmeDatabase
+import app.logme.security.SessionState
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -112,7 +113,7 @@ class AppFlowTest {
         waitForText("Start by creating a notebook", substring = true)
         screenshot("02-log-empty")
 
-        // Three variables of different types.
+        // Five variables of different types.
         openTab("Variables")
         waitForText("No variable yet", substring = true)
         addVariable("Weight") { rule.onNodeWithText("Unit (optional)").performTextInput("kg") }
@@ -124,16 +125,18 @@ class AppFlowTest {
             rule.onNode(isToggleable()).performClick()
             screenshot("03-variable-edit")
         }
+        addVariable("Word of the day") { rule.onNodeWithText("Short text").performClick() }
+        addVariable("Writing") { rule.onNodeWithText("Page").performClick() }
         rule.onNodeWithText("Decimal number · kg").assertIsDisplayed()
         rule.onNodeWithText("Choice list · several choices").assertIsDisplayed()
         screenshot("04-variables")
 
-        // A notebook following the three, Weight moved up one place.
+        // A notebook following the five, Weight moved up one place.
         openTab("Log")
         rule.onNodeWithText("Create a notebook").performClick()
         waitForText("New notebook")
         rule.onNodeWithText("Name").performTextInput("Health")
-        repeat(3) { index -> rule.onAllNodes(isToggleable())[index].performClick() }
+        repeat(5) { index -> rule.onAllNodes(isToggleable())[index].performScrollTo().performClick() }
         rule.onAllNodesWithContentDescription("Move up")[2].performClick()
         screenshot("05-notebook-edit")
         save()
@@ -153,6 +156,17 @@ class AppFlowTest {
         rule.onNodeWithText("Weight").performTextInput("73")
         save()
         waitForText("1 value saved")
+
+        // A short text stops at 255 characters, a page takes any length.
+        rule.onNodeWithText("Word of the day").performScrollTo().performTextInput("word ".repeat(60))
+        waitForText("255 / 255")
+        rule.onNodeWithText("Writing").performScrollTo().performTextInput("A first line.\n".repeat(40))
+        rule.onNodeWithText("Word of the day").performScrollTo()
+        screenshot("06b-log-texts")
+        // The page pushes Save to the bottom of the screen, under the message of the previous save.
+        waitForNoText("1 value saved")
+        save()
+        waitForText("2 values saved")
 
         openTab("Dashboard")
         waitForText("Min 72.5 · Avg 72.75 · Max 73 · 2 entries")
@@ -196,5 +210,59 @@ class AppFlowTest {
         screenshot("11-variables-archived")
         rule.onNodeWithText("Restore").performClick()
         waitForNoText("ARCHIVED")
+    }
+
+    /** The way to the hidden notebooks. Only the biometric prompt itself is skipped (no fingerprint on a test device). */
+    @Test
+    fun hiddenNotebooks() {
+        val context = instrumentation.targetContext
+        val version = "logme " + context.packageManager.getPackageInfo(context.packageName, 0).versionName
+
+        unlock()
+        waitForText("Start by creating a notebook", substring = true)
+        openTab("Variables")
+        addVariable("Mood")
+        openTab("Log")
+        rule.onNodeWithText("Create a notebook").performClick()
+        waitForText("New notebook")
+        rule.onNodeWithText("Name").performTextInput("Diary")
+        rule.onAllNodes(isToggleable())[0].performClick()
+        // Nothing about hiding until the hidden notebooks are shown.
+        waitForNoText("Hidden notebook")
+        save()
+        waitForNoText("New notebook")
+
+        // Seven taps on the version ask for the passphrase and biometrics again.
+        rule.onNodeWithText("Diary").performClick()
+        rule.onNodeWithText("Manage notebooks").performClick()
+        waitForText(version)
+        repeat(6) { rule.onNodeWithText(version).performClick() }
+        waitForNoText("Confirm it's you")
+        rule.onNodeWithText(version).performClick()
+        waitForText("Confirm it's you")
+        rule.onNodeWithText("Cancel").performClick()
+        waitForNoText("Confirm it's you")
+
+        // What the check opens once passed: a notebook can be marked hidden.
+        val data = (container.session.state.value as SessionState.Unlocked).data
+        data.notebookRepository.revealHidden()
+        waitForText("hidden notebooks shown", substring = true)
+        rule.onNodeWithText("Diary").performClick()
+        waitForText("Edit notebook")
+        rule.onNodeWithText("Hidden notebook").performScrollTo().performClick()
+        screenshot("12-notebook-hidden")
+        save()
+        waitForText("Hidden · 1 variable")
+        screenshot("13-notebooks-hidden-shown")
+
+        // Seven more taps hide them again, everywhere.
+        repeat(7) { rule.onNodeWithText(version, substring = true).performClick() }
+        waitForNoText("Diary")
+        screenshot("14-notebooks-hidden")
+        rule.onNodeWithContentDescription("Back").performClick()
+        waitForText("Start by creating a notebook", substring = true)
+        // The variable only the hidden notebook follows went with it.
+        openTab("Variables")
+        waitForText("No variable yet", substring = true)
     }
 }

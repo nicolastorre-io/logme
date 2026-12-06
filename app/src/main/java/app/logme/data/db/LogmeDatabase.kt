@@ -1,6 +1,7 @@
 package app.logme.data.db
 
 import android.content.Context
+import androidx.room3.AutoMigration
 import androidx.room3.Database
 import androidx.room3.Room
 import androidx.room3.RoomDatabase
@@ -14,8 +15,10 @@ import net.zetetic.database.sqlcipher.driver.SQLCipherDriver
         NotebookVariableEntity::class,
         NotationEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = true,
+    // 2: notebook.hidden. Each migration is checked on a database of the version before in MigrationTest.
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
 )
 abstract class LogmeDatabase : RoomDatabase() {
     abstract fun variableDao(): VariableDao

@@ -74,7 +74,7 @@ class VariableEditViewModel(
     fun onTypeChange(value: VariableType) = edit {
         copy(
             type = value,
-            multiple = multiple && value != VariableType.BOOLEAN,
+            multiple = multiple && value.allowsMultiple,
             options = if (value == VariableType.CHOICE && options.isEmpty()) listOf(newOption(), newOption()) else options,
         )
     }
@@ -124,7 +124,7 @@ class VariableEditViewModel(
             id = variableId ?: 0,
             name = name,
             type = state.type,
-            multiple = state.multiple && state.type != VariableType.BOOLEAN,
+            multiple = state.multiple && state.type.allowsMultiple,
             unit = state.unit.trim().takeIf { numeric && it.isNotEmpty() },
             min = (min as? Bound.Value)?.number,
             max = (max as? Bound.Value)?.number,
